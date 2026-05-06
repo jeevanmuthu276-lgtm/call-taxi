@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Drawing Animation</title>
+  <style>
+    :root {
+      --primary: #ff006e;
+      --secondary: #00d9ff;
+      --accent: #8338ec;
+      --bg: #0a0a0a;
+      --surface: rgba(20, 20, 40, 0.9);
+      --text: #f0f0f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg) 0%, #1a0a2e 50%, #0f0f25 100%);
+      color: var(--text);
+      font-family: 'Poppins', system-ui, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255, 0, 110, 0.08), transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(0, 217, 255, 0.08), transparent 50%);
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 1rem;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid rgba(255, 0, 110, 0.2);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    #drawingCanvas {
+      display: block;
+      width: 100%;
+      height: 400px;
+      background: linear-gradient(135deg, rgba(20, 20, 40, 1), rgba(30, 10, 50, 1));
+      cursor: crosshair;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.9rem 1.8rem;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      background: rgba(255, 0, 110, 0.1);
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 30px rgba(255, 0, 110, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn.secondary {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: rgba(0, 217, 255, 0.1);
+    }
+
+    .btn.secondary:hover {
+      background: var(--secondary);
+      color: #000;
+      box-shadow: 0 0 30px rgba(0, 217, 255, 0.4);
+    }
+
+    .btn.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(131, 56, 236, 0.1);
+    }
+
+    .btn.accent:hover {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 30px rgba(131, 56, 236, 0.4);
+    }
+
+    .color-picker {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .color-swatch {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.3);
+    }
+
+    .brush-size {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brush-size label {
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+
+    .brush-size input {
+      width: 120px;
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .preview-section {
+      text-align: center;
+      padding: 2rem;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 2px solid rgba(0, 217, 255, 0.2);
+      margin-top: 2rem;
+    }
+
+    .preview-section h3 {
+      margin-bottom: 1rem;
+      color: var(--secondary);
+    }
+
+    .preview-canvas {
+      width: 100%;
+      max-width: 300px;
+      height: 200px;
+      background: linear-gradient(135deg, rgba(20, 20, 40, 1), rgba(30, 10, 50, 1));
+      border-radius: 12px;
+      border: 1px solid rgba(0, 217, 255, 0.3);
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      #drawingCanvas {
+        height: 300px;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Image Drawing Studio</h1>
+      <p class="subtitle">Draw, animate & create beautiful artwork</p>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="drawingCanvas"></canvas>
+    </div>
+
+    <div class="controls">
+      <button class="btn secondary" id="animateBtn">✨ Animate Drawing</button>
+      <button class="btn" id="downloadBtn">📥 Download Image</button>
+      <button class="btn accent" id="clearBtn">🗑️ Clear Canvas</button>
+    </div>
+
+    <div class="color-picker" id="colorPicker"></div>
+    <div class="brush-size">
+      <label for="brushSize">Brush Size:</label>
+      <input type="range" id="brushSize" min="1" max="50" value="5" />
+      <span id="brushValue">5px</span>
+    </div>
+
+    <div class="preview-section">
+      <h3>Animated Drawing Preview</h3>
+      <canvas class="preview-canvas" id="previewCanvas"></canvas>
+      <p style="color: #888; font-size: 0.9rem;">Your drawing will animate here</p>
+    </div>
+  </div>
+
+  <script src="drawing.js"></script>
+</body>
+</html>

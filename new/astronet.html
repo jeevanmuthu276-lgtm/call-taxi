@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstroNet Animation</title>
+  <link rel="stylesheet" href="astronet.css" />
+</head>
+<body>
+  <div class="space-bg">
+    <canvas id="network-canvas"></canvas>
+    <div class="stars-layer"></div>
+  </div>
+
+  <div class="container">
+    <div class="astronet-card">
+      <div class="status-indicator">
+        <span class="pulse"></span>
+        Connected
+      </div>
+      <h1>AstroNet</h1>
+      <p>Cosmic Network Explorer</p>
+      
+      <div class="signal-strength">
+        <div class="bars">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <span class="signal-text">Signal: 98%</span>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="satellite-id" placeholder=" " />
+        <label for="satellite-id">Satellite ID</label>
+      </div>
+
+      <div class="form-group">
+        <input type="password" id="access-key" placeholder=" " />
+        <label for="access-key">Access Key</label>
+      </div>
+
+      <button class="connect-btn">Connect</button>
+    </div>
+
+    <div class="connection-status">
+      <div class="status-dot"></div>
+      <span>Awaiting connection...</span>
+    </div>
+  </div>
+
+  <script src="astronet.js"></script>
+</body>
+</html>

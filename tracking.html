@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuickCab – Track Your Driver</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--yellow:#F5C518;--dark:#0D0D0D;--card:#1A1A1A;--card2:#222;--muted:#888;--white:#FFF;--radius:16px;--success:#22C55E;--danger:#EF4444;--blue:#3B82F6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--dark);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:18px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(13,13,13,0.9);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.06)}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--yellow)}
+.nav-links{display:flex;gap:24px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color 0.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--white)}
+
+/* MAP */
+.map-container{position:fixed;inset:0;top:74px;background:#1a2535;overflow:hidden}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:60px 60px}
+.map-roads{position:absolute;inset:0}
+.road-h{position:absolute;background:rgba(255,255,255,0.06);height:3px;width:100%}
+.road-v{position:absolute;background:rgba(255,255,255,0.06);width:3px;height:100%}
+.road-h.main{background:rgba(255,255,255,0.12);height:5px}
+.road-v.main{background:rgba(255,255,255,0.12);width:5px}
+/* Route line */
+.route-line{position:absolute;pointer-events:none}
+/* Pins */
+.pin{position:absolute;transform:translate(-50%,-50%);z-index:10}
+.pin-pickup{top:62%;left:28%}
+.pin-drop{top:30%;left:72%}
+.pin-circle{width:16px;height:16px;border-radius:50%;position:relative}
+.pin-blue{background:var(--blue)}
+.pin-red{background:var(--danger)}
+.pin-ring{position:absolute;top:-4px;left:-4px;right:-4px;bottom:-4px;border-radius:50%;border:2px solid;animation:ping 1.4s ease-out infinite}
+.pin-blue-ring{border-color:var(--blue)}
+.pin-red-ring{border-color:var(--danger)}
+.pin-label{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;font-size:10px;padding:3px 8px;border-radius:6px;white-space:nowrap;font-weight:500}
+/* Taxi */
+.taxi-marker{position:absolute;font-size:32px;z-index:20;transform:translate(-50%,-50%);transition:top 0.5s linear,left 0.5s linear;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5))}
+/* Route path SVG */
+.route-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+/* BOTTOM PANEL */
+.bottom-panel{position:fixed;bottom:0;left:0;right:0;z-index:100;padding:20px;background:linear-gradient(to top,rgba(13,13,13,1) 70%,transparent)}
+.panel-inner{max-width:700px;margin:0 auto}
+
+/* STATUS BAR */
+.status-bar{background:var(--card);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:14px;animation:slideUp 0.5s 0.2s both}
+.status-dot{width:10px;height:10px;border-radius:50%;background:var(--success);animation:pulseGreen 1.2s ease-in-out infinite;flex-shrink:0}
+.status-text{flex:1}
+.status-text h4{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.status-text p{font-size:12px;color:var(--muted);margin-top:2px}
+.eta-badge{background:var(--yellow);color:var(--dark);padding:6px 14px;border-radius:99px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;white-space:nowrap}
+
+/* DRIVER CARD */
+.driver-card{background:var(--card);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius);padding:20px;margin-bottom:12px;animation:slideUp 0.5s 0.35s both}
+.driver-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.avatar{width:52px;height:52px;border-radius:50%;background:rgba(245,197,24,0.15);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--yellow);flex-shrink:0;border:2px solid rgba(245,197,24,0.3)}
+.driver-meta{flex:1}
+.driver-meta h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:2px}
+.driver-meta p{font-size:13px;color:var(--muted)}
+.driver-rating{display:flex;align-items:center;gap:6px;margin-top:4px}
+.stars{color:var(--yellow);font-size:13px}
+.driver-details{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.detail-box{background:var(--card2);border-radius:10px;padding:10px;text-align:center}
+.detail-box .val{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:2px}
+.detail-box .lab{font-size:11px;color:var(--muted)}
+
+/* ACTION BUTTONS */
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;animation:slideUp 0.5s 0.5s both}
+.btn-action{border:1px solid rgba(255,255,255,0.15);background:var(--card);color:var(--white);padding:14px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s,border-color 0.2s,transform 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-action:hover{background:var(--card2);transform:translateY(-1px)}
+.btn-cancel{border-color:rgba(239,68,68,0.4);color:var(--danger)}
+.btn-cancel:hover{background:rgba(239,68,68,0.08)}
+
+/* Animations */
+@keyframes ping{0%{transform:scale(1);opacity:0.8}100%{transform:scale(2.2);opacity:0}}
+@keyframes pulseGreen{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.4)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* TRIP PROGRESS */
+.trip-progress{height:3px;background:rgba(255,255,255,0.1);border-radius:99px;margin:12px 0 4px;overflow:hidden}
+.trip-progress-fill{height:100%;background:var(--yellow);border-radius:99px;width:0%;transition:width 1s ease}
+.trip-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">🚖 QuickCab</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="booking.html">Book</a></li>
+    <li><a href="tracking.html" class="active">Track</a></li>
+    <li><a href="admin.html">Admin</a></li>
+  </ul>
+</nav>
+
+<!-- MAP -->
+<div class="map-container">
+  <div class="map-grid"></div>
+  <div class="map-roads">
+    <div class="road-h main" style="top:30%"></div>
+    <div class="road-h" style="top:50%"></div>
+    <div class="road-h" style="top:70%"></div>
+    <div class="road-v main" style="left:40%"></div>
+    <div class="road-v" style="left:65%"></div>
+    <div class="road-v" style="left:20%"></div>
+  </div>
+  <!-- Route SVG -->
+  <svg class="route-svg" id="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      <marker id="arrowhead" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto">
+        <polygon points="0 0, 4 2, 0 4" fill="rgba(245,197,24,0.6)"/>
+      </marker>
+    </defs>
+    <path id="route-path" d="M28,62 C28,50 40,30 72,30" fill="none" stroke="rgba(245,197,24,0.5)" stroke-width="0.6" stroke-dasharray="2,1.5" marker-end="url(#arrowhead)"/>
+    <path id="route-done" d="" fill="none" stroke="var(--yellow)" stroke-width="0.7" opacity="0.9"/>
+  </svg>
+  <!-- Pins -->
+  <div class="pin pin-pickup">
+    <div class="pin-circle pin-blue"></div>
+    <div class="pin-ring pin-blue-ring"></div>
+    <div class="pin-label">Pickup</div>
+  </div>
+  <div class="pin pin-drop">
+    <div class="pin-circle pin-red"></div>
+    <div class="pin-ring pin-red-ring" style="animation-delay:0.3s"></div>
+    <div class="pin-label">Drop-off</div>
+  </div>
+  <!-- Taxi marker -->
+  <div class="taxi-marker" id="taxi">🚕</div>
+</div>
+
+<!-- BOTTOM PANEL -->
+<div class="bottom-panel">
+  <div class="panel-inner">
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <div class="status-text">
+        <h4 id="status-text">Driver is on the way</h4>
+        <p id="status-sub">Ravi Kumar is heading to your pickup point</p>
+      </div>
+      <div class="eta-badge" id="eta-display">4 min</div>
+    </div>
+
+    <div class="driver-card">
+      <div class="driver-top">
+        <div class="avatar">RK</div>
+        <div class="driver-meta">
+          <h3>Ravi Kumar</h3>
+          <p>TN 58 AB 1234 · Maruti Dzire White</p>
+          <div class="driver-rating">
+            <div class="stars">★★★★☆</div>
+            <span style="font-size:13px;color:var(--muted)">4.6 · 1,243 rides</span>
+          </div>
+        </div>
+      </div>
+      <div class="trip-progress">
+        <div class="trip-progress-fill" id="trip-fill"></div>
+      </div>
+      <div class="trip-labels"><span>📍 Anna Nagar</span><span>✈️ Madurai Airport</span></div>
+      <div class="driver-details" style="margin-top:14px">
+        <div class="detail-box">
+          <div class="val" id="dist-val">8 km</div>
+          <div class="lab">Distance</div>
+        </div>
+        <div class="detail-box">
+          <div class="val" id="eta-val">4 min</div>
+          <div class="lab">ETA</div>
+        </div>
+        <div class="detail-box">
+          <div class="val">₹240</div>
+          <div class="lab">Fare</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-action" onclick="callDriver()">📞 Call Driver</button>
+      <button class="btn-action btn-cancel" onclick="cancelRide()">✕ Cancel Ride</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Waypoints for taxi animation (as % of viewport)
+const waypoints = [
+  {top:80, left:10},
+  {top:75, left:18},
+  {top:70, left:22},
+  {top:65, left:26},
+  {top:62, left:28}, // pickup point
+  {top:55, left:35},
+  {top:45, left:45},
+  {top:37, left:55},
+  {top:30, left:65},
+  {top:30, left:72}  // dropoff
+];
+
+let step = 0;
+let etaSeconds = 4 * 60;
+const taxi = document.getElementById('taxi');
+
+function moveTaxi(){
+  if(step >= waypoints.length) return;
+  const w = waypoints[step];
+  taxi.style.top = w.top + '%';
+  taxi.style.left = w.left + '%';
+  step++;
+  const delay = step < 5 ? 2200 : 1800;
+  setTimeout(moveTaxi, delay);
+}
+
+// Init taxi position
+taxi.style.top = waypoints[0].top + '%';
+taxi.style.left = waypoints[0].left + '%';
+setTimeout(moveTaxi, 600);
+
+// ETA countdown
+let etaMins = 4;
+let etaSecs = 0;
+const etaDisplay = document.getElementById('eta-display');
+const etaVal = document.getElementById('eta-val');
+
+const etaTimer = setInterval(()=>{
+  if(etaSecs === 0){
+    if(etaMins === 0){clearInterval(etaTimer);return}
+    etaMins--;
+    etaSecs = 59;
+  } else {
+    etaSecs--;
+  }
+  const label = etaMins > 0 ? etaMins+' min' : etaSecs+'s';
+  etaDisplay.textContent = label;
+  etaVal.textContent = label;
+  // trip progress
+  const total = 4*60;
+  const elapsed = total - (etaMins*60+etaSecs);
+  const pct = Math.min(100, (elapsed/total)*100);
+  document.getElementById('trip-fill').style.width = pct+'%';
+}, 1000);
+
+// Phase changes
+setTimeout(()=>{
+  document.getElementById('status-text').textContent = 'Driver arrived at pickup!';
+  document.getElementById('status-sub').textContent = 'Ravi Kumar is waiting for you';
+  etaDisplay.textContent = 'Here!';
+  etaVal.textContent = 'Here!';
+}, 4*60*1000);
+
+function callDriver(){
+  alert('📞 Calling Ravi Kumar...\n+91 98765 43210');
+}
+
+function cancelRide(){
+  if(confirm('Cancel your ride with Ravi Kumar?')){
+    location.href = 'booking.html';
+  }
+}
+</script>
+</body>
+</html>

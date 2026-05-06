@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="animation" />
+  <title>Morphing Blob Animation</title>
+  <style>
+    :root {
+      --primary: #ff0080;
+      --secondary: #00ff88;
+      --accent: #0080ff;
+      --bg: #0a0a0a;
+      --surface: rgba(15, 15, 30, 0.95);
+      --text: #f0f0f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg) 0%, #1a0a2e 50%, #0a1a2e 100%);
+      color: var(--text);
+      font-family: 'Poppins', system-ui, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255, 0, 128, 0.1), transparent 50%),
+                  radial-gradient(circle at 80% 50%, rgba(0, 255, 136, 0.1), transparent 50%);
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 800px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .subtitle {
+      color: #888;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .blob-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 400px;
+      margin: 0 auto 2rem;
+      background: var(--surface);
+      border-radius: 30px;
+      border: 2px solid rgba(255, 0, 128, 0.2);
+      box-shadow: 0 0 60px rgba(255, 0, 128, 0.1),
+                  inset 0 0 40px rgba(255, 0, 128, 0.05);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 30px rgba(0, 255, 136, 0.2));
+    }
+
+    .blob {
+      filter: blur(1px);
+      mix-blend-mode: screen;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 0.9rem 1.8rem;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      background: rgba(255, 0, 128, 0.1);
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 30px rgba(255, 0, 128, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn.secondary {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: rgba(0, 255, 136, 0.1);
+    }
+
+    .btn.secondary:hover {
+      background: var(--secondary);
+      color: #000;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+    }
+
+    .info {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 0, 128, 0.15);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: #888;
+      line-height: 1.6;
+    }
+
+    .particle {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      background: var(--secondary);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      box-shadow: 0 0 10px var(--secondary);
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✨ Morphing Blob animation</h1>
+    <p class="subtitle">Interactive generative animation</p>
+
+    <div class="blob-container">
+      <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <filter id="gooey">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="coloredBlob" />
+            <feComponentTransfer in="coloredBlob">
+              <feFuncA type="linear" slope="0.5" />
+            </feComponentTransfer>
+          </filter>
+
+          <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color: #ff0080; stop-opacity: 1" />
+            <stop offset="50%" style="stop-color: #00ff88; stop-opacity: 1" />
+            <stop offset="100%" style="stop-color: #0080ff; stop-opacity: 1" />
+          </linearGradient>
+        </defs>
+
+        <circle class="blob" cx="200" cy="200" r="100" fill="url(#grad1)" filter="url(#gooey)" />
+        <circle
+          class="blob"
+          cx="200"
+          cy="200"
+          r="80"
+          fill="rgba(255, 0, 128, 0.3)"
+          filter="url(#gooey)"
+        />
+      </svg>
+    </div>
+
+    <div class="controls">
+      <button class="btn secondary" id="startBtn">▶ Animate</button>
+      <button class="btn" id="pauseBtn">⏸ Pause</button>
+      <button class="btn" id="resetBtn">↻ Reset</button>
+    </div>
+
+    <div class="info">
+      <p>💡 Move your mouse over the blob to create particle trails and interact with the animation</p>
+    </div>
+  </div>
+
+  <script src="morph.js"></script>
+</body>
+</html>

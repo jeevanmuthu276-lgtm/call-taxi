@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuickCab – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--yellow:#F5C518;--dark:#1a1a2e;--card:#16213e;--card2:#0f3460;--muted:#888;--white:#FFF;--radius:16px;--success:#22C55E;--danger:#EF4444;--blue:#3B82F6;--warn:#F59E0B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--dark);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--card);border-right:1px solid rgba(255,255,255,0.07);min-height:100vh;padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;bottom:0;left:0;z-index:100}
+.sidebar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--yellow);padding:8px 12px;margin-bottom:32px}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-size:14px;color:var(--muted);cursor:pointer;transition:background 0.2s,color 0.2s;font-weight:500}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--white)}
+.nav-item.active{background:rgba(245,197,24,0.1);color:var(--yellow)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.sidebar-bottom{padding-top:20px;border-top:1px solid rgba(255,255,255,0.07)}
+.admin-user{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.admin-av{width:32px;height:32px;border-radius:50%;background:rgba(245,197,24,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--yellow)}
+.admin-info{font-size:12px}
+.admin-info .name{font-weight:600;color:var(--white)}
+.admin-info .role{color:var(--muted);font-size:11px}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;padding:32px;overflow-x:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;opacity:0;animation:fadeUp 0.5s 0.1s both}
+.topbar h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-0.5px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);color:var(--success);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--success);animation:pulse 1s ease-in-out infinite}
+.topbar-btn{background:var(--yellow);color:var(--dark);border:none;padding:9px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.success-btn{background:var(--success);color:var(--white);margin-right:8px}
+.success-btn:hover{background:#16a34a}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius);padding:22px;opacity:0;transform:translateY(12px)}
+.stat-card.visible{opacity:1;transform:translateY(0);transition:opacity 0.5s,transform 0.5s}
+.stat-card:hover{border-color:rgba(255,255,255,0.15)}
+.stat-icon{font-size:20px;margin-bottom:12px}
+.stat-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--white);margin-bottom:4px;letter-spacing:-1px}
+.stat-lab{font-size:12px;color:var(--muted)}
+.stat-change{font-size:12px;margin-top:8px;font-weight:500}
+.up{color:var(--success)}
+.down{color:var(--danger)}
+
+/* CHART */
+.chart-section{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:28px}
+@media(max-width:900px){.chart-section{grid-template-columns:1fr}}
+.chart-card{background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius);padding:24px;opacity:0;animation:fadeUp 0.5s 0.4s both}
+.chart-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.chart-title span{font-size:12px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:140px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.bar{width:100%;border-radius:6px 6px 0 0;background:rgba(245,197,24,0.2);position:relative;transition:background 0.2s;cursor:pointer;min-height:4px}
+.bar:hover{background:rgba(245,197,24,0.5)}
+.bar.active{background:var(--yellow)}
+.bar-label{font-size:10px;color:var(--muted)}
+.bar-val{font-size:10px;color:var(--yellow);font-weight:600}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:140px;position:relative}
+.donut-wrap svg{width:120px;height:120px}
+.donut-center{position:absolute;text-align:center}
+.donut-center .big{font-family:'Syne',sans-serif;font-size:22px;font-weight:800}
+.donut-center .sm{font-size:10px;color:var(--muted)}
+.legend{display:flex;flex-direction:column;gap:8px;margin-top:16px;width:100%}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* TABLES */
+.tables-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media(max-width:900px){.tables-row{grid-template-columns:1fr}}
+.table-card{background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius);padding:24px;opacity:0;animation:fadeUp 0.5s 0.55s both}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.table-header h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.table-header button{background:none;border:1px solid rgba(255,255,255,0.1);color:var(--muted);padding:5px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color 0.2s,color 0.2s}
+.table-header button:hover{border-color:rgba(255,255,255,0.3);color:var(--white)}
+.search-bar{background:var(--card2);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--white);font-family:'DM Sans',sans-serif;outline:none;width:100%;margin-bottom:14px;transition:border-color 0.2s}
+.search-bar:focus{border-color:var(--yellow)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.07);text-transform:uppercase;letter-spacing:0.05em}
+td{font-size:13px;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,0.05);vertical-align:middle;transition:background 0.2s}
+tr:hover td{background:rgba(255,255,255,0.02)}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.b-done{background:rgba(34,197,94,0.12);color:var(--success)}
+.b-way{background:rgba(59,130,246,0.12);color:var(--blue)}
+.b-pend{background:rgba(245,158,11,0.12);color:var(--warn)}
+.b-cancel{background:rgba(239,68,68,0.1);color:var(--danger)}
+.driver-row{display:flex;align-items:center;gap:8px}
+.d-av{width:28px;height:28px;border-radius:50%;background:rgba(245,197,24,0.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--yellow);flex-shrink:0}
+.online-dot{width:7px;height:7px;border-radius:50%;margin-left:auto}
+.dot-on{background:var(--success)}
+.dot-off{background:var(--muted)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes barGrow{from{height:0}to{height:var(--h)}}
+
+/* LOADING SCREEN */
+.loading-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,var(--dark),var(--card));z-index:9999;display:flex;align-items:center;justify-content:center}
+.loading-content{text-align:center}
+.loading-car{margin-bottom:30px;animation:bounce 2s ease-in-out infinite}
+.loading-car-image{width:120px;height:auto;background-color:var(--yellow);border-radius:8px;padding:8px;filter:drop-shadow(0 4px 15px rgba(245,197,24,0.3))}
+.loading-text h2{color:var(--yellow);font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:20px}
+.loading-dots{display:flex;justify-content:center;gap:8px}
+.loading-dots span{width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:loadingDot 1.4s ease-in-out infinite both}
+.loading-dots span:nth-child(1){animation-delay:-0.32s}
+.loading-dots span:nth-child(2){animation-delay:-0.16s}
+.loading-dots span:nth-child(3){animation-delay:0s}
+@keyframes loadingDot{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+@keyframes bounce{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}60%{transform:translateY(-5px)}}
+
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loading-content">
+    <div class="loading-car">
+      <img src="images/car1.webp" alt="Loading..." class="loading-car-image">
+    </div>
+    <div class="loading-text">
+      <h2>Loading QuickCab</h2>
+      <div class="loading-dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">🚖 QuickCab</div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active"><span class="icon">📊</span>Dashboard</div>
+    <div class="nav-item" onclick="location.href='booking.html'"><span class="icon">🚕</span>Bookings</div>
+    <div class="nav-item"><span class="icon">👤</span>Drivers</div>
+    <div class="nav-item"><span class="icon">👥</span>Passengers</div>
+    <div class="nav-item"><span class="icon">💰</span>Revenue</div>
+    <div class="nav-item"><span class="icon">🗺️</span>Live Map</div>
+    <div class="nav-item"><span class="icon">⭐</span>Reviews</div>
+    <div class="nav-item"><span class="icon">⚙️</span>Settings</div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="admin-user">
+      <div class="admin-av">AD</div>
+      <div class="admin-info">
+        <div class="name">Admin</div>
+        <div class="role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>Dashboard</h1>
+      <p style="font-size:13px;color:var(--muted);margin-top:2px">Friday, 10 April 2026</p>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><div class="live-dot"></div>Live</div>
+      <button class="topbar-btn success-btn">✓ Approve All</button>
+      <button class="topbar-btn" onclick="location.href='booking.html'">+ New Booking</button>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card scroll-reveal">
+      <div class="stat-icon">🚕</div>
+      <div class="stat-num" data-target="142">0</div>
+      <div class="stat-lab">Today's rides</div>
+      <div class="stat-change up">↑ 12% vs yesterday</div>
+    </div>
+    <div class="stat-card scroll-reveal">
+      <div class="stat-icon">💰</div>
+      <div class="stat-num" data-target="28450" data-prefix="₹">₹0</div>
+      <div class="stat-lab">Revenue today</div>
+      <div class="stat-change up">↑ 8% vs yesterday</div>
+    </div>
+    <div class="stat-card scroll-reveal">
+      <div class="stat-icon">🧑‍✈️</div>
+      <div class="stat-num" data-target="38">0</div>
+      <div class="stat-lab">Active drivers</div>
+      <div class="stat-change down">↓ 3 offline</div>
+    </div>
+    <div class="stat-card scroll-reveal">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-num" data-target="47" data-decimal="true">0.0</div>
+      <div class="stat-lab">Avg rating</div>
+      <div class="stat-change up">↑ 0.2 this week</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="chart-section">
+    <div class="chart-card">
+      <div class="chart-title">Rides per hour <span>Today</span></div>
+      <div class="bar-chart" id="bar-chart"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Ride types <span>Today</span></div>
+      <div class="donut-wrap">
+        <svg viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+          <circle cx="18" cy="18" r="14" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-dasharray="44 44" stroke-dashoffset="11" stroke-linecap="round" id="d-mini"/>
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#3B82F6" stroke-width="4" stroke-dasharray="33 55" stroke-dashoffset="-33" stroke-linecap="round" id="d-sedan"/>
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#EF4444" stroke-width="4" stroke-dasharray="11 77" stroke-dashoffset="-66" stroke-linecap="round" id="d-suv"/>
+        </svg>
+        <div class="donut-center"><div class="big">142</div><div class="sm">rides</div></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Mini · 44%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3B82F6"></div>Sedan · 33%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#EF4444"></div>SUV · 23%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLES -->
+  <div class="tables-row">
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Recent bookings</h3>
+        <button>Export CSV</button>
+      </div>
+      <input class="search-bar" placeholder="🔍  Search bookings..." oninput="filterTable(this.value)"/>
+      <table id="bookings-table">
+        <thead>
+          <tr><th>ID</th><th>Passenger</th><th>Route</th><th>Fare</th><th>Status</th></tr>
+        </thead>
+        <tbody id="bookings-body"></tbody>
+      </table>
+    </div>
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Active drivers</h3>
+        <button>Manage</button>
+      </div>
+      <table>
+        <thead><tr><th>Driver</th><th>Rating</th><th>Status</th></tr></thead>
+        <tbody id="drivers-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      if(e.target.classList.contains('stat-card')) animateStat(e.target);
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.scroll-reveal').forEach(el=>observer.observe(el));
+
+// Animate stat count-up
+function animateStat(card){
+  const num = card.querySelector('.stat-num');
+  const target = parseInt(num.dataset.target||0);
+  const prefix = num.dataset.prefix||'';
+  const isDecimal = num.dataset.decimal==='true';
+  let cur = 0;
+  const dur = 1200;
+  const steps = 60;
+  const inc = target/steps;
+  let i = 0;
+  const t = setInterval(()=>{
+    cur = Math.min(cur+inc,target);
+    if(isDecimal) num.textContent = (cur/10).toFixed(1);
+    else num.textContent = prefix + Math.round(cur).toLocaleString();
+    i++;
+    if(i>=steps) clearInterval(t);
+  }, dur/steps);
+}
+
+// Bar chart
+const hours = ['6a','7a','8a','9a','10a','11a','12p','1p','2p','3p','4p','5p'];
+const vals  = [4,9,18,22,16,19,25,21,17,20,24,18];
+const max   = Math.max(...vals);
+const bc    = document.getElementById('bar-chart');
+hours.forEach((h,i)=>{
+  const pct = (vals[i]/max)*100;
+  const wrap = document.createElement('div');
+  wrap.className = 'bar-wrap';
+  wrap.innerHTML = `
+    <div class="bar-val">${vals[i]}</div>
+    <div class="bar${i===6?' active':''}" style="height:${pct}%;transition:height 0.6s ${i*0.05}s ease"></div>
+    <div class="bar-label">${h}</div>`;
+  bc.appendChild(wrap);
+  // animate bar in
+  const bar = wrap.querySelector('.bar');
+  const actualH = bar.style.height;
+  bar.style.height = '0';
+  setTimeout(()=>bar.style.height=actualH, 600+i*50);
+});
+
+// Bookings data
+const bookings = [
+  {id:'#1042',name:'Priya S.',route:'Anna Nagar → Airport',fare:'₹240',status:'done'},
+  {id:'#1043',name:'Arjun M.',route:'KK Nagar → Railway',fare:'₹180',status:'way'},
+  {id:'#1044',name:'Kavya R.',route:'Tallakulam → Mall',fare:'₹380',status:'pend'},
+  {id:'#1045',name:'Suresh K.',route:'Alagar Kovil → Bus',fare:'₹150',status:'done'},
+  {id:'#1046',name:'Meera P.',route:'Mattuthavani → Hotel',fare:'₹200',status:'cancel'},
+  {id:'#1047',name:'Rajan T.',route:'Hospital → Home',fare:'₹310',status:'way'},
+];
+const statusLabel = {done:'Completed',way:'On the way',pend:'Pending',cancel:'Cancelled'};
+const statusClass = {done:'b-done',way:'b-way',pend:'b-pend',cancel:'b-cancel'};
+
+function renderBookings(data){
+  const tbody = document.getElementById('bookings-body');
+  tbody.innerHTML = '';
+  data.forEach((b,i)=>{
+    const tr = document.createElement('tr');
+    tr.style.animation=`fadeUp 0.3s ${i*0.05}s both`;
+    tr.innerHTML=`
+      <td style="color:var(--muted);font-size:12px">${b.id}</td>
+      <td>${b.name}</td>
+      <td style="color:var(--muted);font-size:12px">${b.route}</td>
+      <td style="font-weight:600;color:var(--yellow)">${b.fare}</td>
+      <td><span class="badge ${statusClass[b.status]}">${statusLabel[b.status]}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+renderBookings(bookings);
+
+function filterTable(q){
+  const filtered = bookings.filter(b=>
+    b.name.toLowerCase().includes(q.toLowerCase()) ||
+    b.id.includes(q) ||
+    b.route.toLowerCase().includes(q.toLowerCase())
+  );
+  renderBookings(filtered);
+}
+
+// Drivers
+const drivers = [
+  {init:'RK',name:'Ravi Kumar',rating:'4.6',online:true},
+  {init:'SM',name:'Suresh M.',rating:'4.8',online:true},
+  {init:'PV',name:'Pradeep V.',rating:'4.5',online:true},
+  {init:'AL',name:'Anbu L.',rating:'4.9',online:false},
+  {init:'MK',name:'Muthu K.',rating:'4.7',online:true},
+];
+const db = document.getElementById('drivers-body');
+drivers.forEach((d,i)=>{
+  const tr = document.createElement('tr');
+  tr.style.animation=`fadeUp 0.3s ${0.6+i*0.06}s both`;
+  tr.innerHTML=`
+    <td>
+      <div class="driver-row">
+        <div class="d-av">${d.init}</div>
+        <span>${d.name}</span>
+      </div>
+    </td>
+    <td style="color:var(--yellow);font-weight:600">★ ${d.rating}</td>
+    <td><div style="display:flex;align-items:center;gap:6px"><div class="online-dot ${d.online?'dot-on':'dot-off'}"></div><span style="font-size:12px;color:var(--muted)">${d.online?'Online':'Offline'}</span></div></td>`;
+  db.appendChild(tr);
+});
+</script>
+
+<script>
+// Loading Screen
+window.addEventListener('load', function() {
+  // Show loading for 3 seconds to ensure it's visible
+  setTimeout(function() {
+    const loadingScreen = document.getElementById('loading-screen');
+    loadingScreen.style.opacity = '0';
+    loadingScreen.style.transition = 'opacity 1s ease-out';
+    setTimeout(function() {
+      loadingScreen.style.display = 'none';
+      // Redirect to index page after loading animation completes
+      window.location.href = 'index.html';
+    }, 1000); // Wait for fade out to complete
+  }, 3000); // Show loading for 3 seconds
+});
+
+// Counter Animation
+function animateCounters() {
+  const counters = document.querySelectorAll('.stat-num');
+  counters.forEach(counter => {
+    const target = parseFloat(counter.getAttribute('data-target'));
+    const prefix = counter.getAttribute('data-prefix') || '';
+    const decimal = counter.getAttribute('data-decimal') === 'true';
+    const duration = 2000;
+    const step = target / (duration / 16);
+    let current = 0;
+
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      counter.textContent = prefix + (decimal ? current.toFixed(1) : Math.floor(current));
+    }, 16);
+  });
+}
+
+// Scroll Reveal Animation
+function revealOnScroll() {
+  const elements = document.querySelectorAll('.scroll-reveal');
+  elements.forEach(element => {
+    const elementTop = element.getBoundingClientRect().top;
+    const windowHeight = window.innerHeight;
+    if (elementTop < windowHeight - 50) {
+      element.classList.add('visible');
+    }
+  });
+}
+
+// Initialize animations
+window.addEventListener('load', function() {
+  setTimeout(() => {
+    animateCounters();
+    revealOnScroll();
+  }, 2500); // Start after loading screen
+});
+
+window.addEventListener('scroll', revealOnScroll);
+</script>
+</body>
+</html>
